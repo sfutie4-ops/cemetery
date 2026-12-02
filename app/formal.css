@@ -283,3 +283,12 @@
  :root[data-accent=formal] [data-slot=dialog-content]{box-shadow:var(--f-lip),0 3px 0 var(--f-edge),0 28px 56px -16px rgb(16 22 35 / .4)!important}
  @media (prefers-reduced-motion:reduce){:root[data-accent=formal] :is(button,a):is(.primary,.secondary):active:not(:disabled),:root[data-accent=formal] .report .kpi:hover{transform:none}}
 }
+
+/* After Transfer: caption in place of the Transfer button; Save changes / Print / Clear on the right */
+@media screen{
+ .transferred-badge{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 16px;border-radius:4px;border:1px solid color-mix(in srgb,var(--success-ink) 45%,var(--line));background:color-mix(in srgb,var(--success-ink) 10%,var(--surface));color:var(--success-ink);font-weight:650;letter-spacing:.02em;flex:1 1 auto}
+ .transferred-banner{align-items:center}
+ .transferred-banner p{flex:1 1 260px}
+ .transferred-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto;flex-wrap:wrap}
+ .transferred-actions button{min-height:36px;padding:0 14px;font-size:13px}
+}
