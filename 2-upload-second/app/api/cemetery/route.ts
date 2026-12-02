@@ -70,9 +70,8 @@ export async function POST(request: Request) {
       const draft = await db.prepare('SELECT fields,revision FROM drafts WHERE name=?').bind(body.name).first();
       if (!draft || draft.revision !== body.revision) return json({error: 'The saved form changed. Review the latest version before transferring.'}, 409);
       const fields = validate(JSON.parse(draft.fields));
-      if (fields.TX1) return json({error: 'This form is already in the transmittal. Print it (printing clears the form) or clear it to start a new entry.'}, 400);
       const row = transfer(body.name, fields, today(), at), id = crypto.randomUUID();
-      // The form keeps its data after a transfer so it can still be printed; TX1 marks it as transferred.
+      // The form keeps its data after a transfer so it can still be printed; TX1 marks the latest transfer.
       // Printing (or Clear form) empties it for the next entry.
       const kept = {...fields, TX1: id};
       const results = await db.batch([

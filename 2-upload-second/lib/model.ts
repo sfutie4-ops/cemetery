@@ -54,16 +54,16 @@ export function transfer(name:string,f:Fields,day=today(),createdAt=new Date().t
  const s=(k:string)=>cleanText(f[k]).trim(),n=(k:string)=>num(f[k]),c=calculate(name,f,day);let v:any[]=[];let cem='';
  const cemeteryKey=name==='burial permit'?'O2':name==='exhumation'?'AJ2':name==='STATEMENT'?'P2':'M12';
  // Exhumation also allows OTHERS; those entries are recorded in the Municipal transmittal.
- if(!(name==='exhumation'?['MUNICIPAL','ARANDA','OTHERS']:['MUNICIPAL','ARANDA']).includes(s(cemeteryKey)))throw new Error(name==='TRANSFER'?'Please fill in the Transmittal cemetery before transferring.':'Please fill in the Cemetery before transferring.');
- if((name==='burial permit'||name==='STATEMENT')&&!['Niche','Perpetual'].includes(s(name==='burial permit'?'O3':'P3')))throw new Error('Please fill in the Classification before transferring.');
+ // Missing details never stop a transfer, so nothing typed is lost. An empty cemetery goes to the Municipal
+ // transmittal; the other blanks can be filled in later in the transmittal.
  if(name==='burial permit'){
-  if(!s('O7'))throw new Error('Please fill in the Last Name of Deceased (O7) before transferring.');cem=s('O2');const niche=s('O3')==='Niche';v=[0,s('O7'),s('O8'),s('O4'),placeText(s('O5'),s('O6')),'BURIAL',200,niche?c.O12:0,niche?0:c.O12,n('O15'),0,c.O26,s('O10'),day,'',cem,c.F22,s('O9'),c.I38,n('O31')||''];
+  cem=s('O2')||'MUNICIPAL';const niche=s('O3')==='Niche';v=[0,s('O7'),s('O8'),s('O4'),placeText(s('O5'),s('O6')),'BURIAL',200,niche?c.O12:0,niche?0:c.O12,n('O15'),0,c.O26,s('O10'),day,'',cem,c.F22,s('O9'),c.I38,n('O31')||''];
  }else if(name==='exhumation'){
-  if(!s('AJ6')||!s('AJ3'))throw new Error("Please fill in Deceased Last Name and Informant's Name first.");cem=s('AJ2');const otherCemetery=cem==='OTHERS'?s('OC1').toUpperCase()||'OTHERS':'';const note=s('AJ9')?'EXHUMED AND REPLACED BY '+s('AJ9')+' who died '+dateText(s('AJ10')):'EXHUMED BY '+s('AJ3');const exNote=[note,s('NT1')].filter(Boolean).join('; ');v=[0,s('AJ6'),s('AJ7'),s('AJ3'),placeText(s('AJ4'),s('AJ5')),'EXHUMATION',0,0,0,0,200,200,s('AJ11'),day,'',otherCemetery||cem,'',dateText(s('AJ8')),exNote,''];
+  cem=s('AJ2')||'MUNICIPAL';const otherCemetery=cem==='OTHERS'?s('OC1').toUpperCase()||'OTHERS':'';const note=s('AJ9')?'EXHUMED AND REPLACED BY '+s('AJ9')+' who died '+dateText(s('AJ10')):'EXHUMED BY '+s('AJ3');const exNote=[note,s('NT1')].filter(Boolean).join('; ');v=[0,s('AJ6'),s('AJ7'),s('AJ3'),placeText(s('AJ4'),s('AJ5')),'EXHUMATION',0,0,0,0,200,200,s('AJ11'),day,'',otherCemetery||cem,'',dateText(s('AJ8')),exNote,''];
  }else if(name==='TRANSFER'){
-  if(!s('M2')||!s('M3'))throw new Error('Please fill in the From cemetery and To cemetery before transferring.');if(!s('M4')||!s('M6'))throw new Error("Please fill in Deceased Last Name and Informant's Name first.");cem=s('M12');v=[0,s('M4'),s('M5'),s('M6'),placeText(s('M7'),s('M8')),'EXHUMATION',0,0,0,0,200,200,s('M10'),day,'',cem,'',dateText(s('M9')),['FROM '+s('M2')+' TO '+s('M3'),s('NT1')].filter(Boolean).join('; '),''];
+  cem=s('M12')||'MUNICIPAL';v=[0,s('M4'),s('M5'),s('M6'),placeText(s('M7'),s('M8')),'EXHUMATION',0,0,0,0,200,200,s('M10'),day,'',cem,'',dateText(s('M9')),['FROM '+s('M2')+' TO '+s('M3'),s('NT1')].filter(Boolean).join('; '),''];
  }else if(name==='STATEMENT'){
-  if(!s('P4')||!s('P5'))throw new Error('Please fill in the Deceased Last Name and First Name first.');cem=s('P2');const arr=num(c.F15),tot=num(c.F28),amt=tot-arr,niche=s('P3')==='Niche';const note=[s('P11')?'Arrears for year '+s('P11'):'',String(c.H26),s('NT1')].filter(Boolean).join('; ');v=[0,s('P4'),s('P5'),s('P6'),c.E11,'STATEMENT',0,niche?amt:0,niche?0:amt,arr,0,tot,s('P13'),day,'',cem,s('P16'),'',note,n('P15')||''];
+  cem=s('P2')||'MUNICIPAL';const arr=num(c.F15),tot=num(c.F28),amt=tot-arr,niche=s('P3')==='Niche';const note=[s('P11')?'Arrears for year '+s('P11'):'',String(c.H26),s('NT1')].filter(Boolean).join('; ');v=[0,s('P4'),s('P5'),s('P6'),c.E11,'STATEMENT',0,niche?amt:0,niche?0:amt,arr,0,tot,s('P13'),day,'',cem,s('P16'),'',note,n('P15')||''];
  }else throw new Error('Unknown form.');
  return {sheet:cem==='ARANDA'?'transmital Aranda':'transmital municipal',values:v,createdAt,mobile:mobileText(f.PH1),form:name,fields:{...f,...(name==='STATEMENT'?{P9:s('P9'),P12:c.P12}:{})}};
 }
