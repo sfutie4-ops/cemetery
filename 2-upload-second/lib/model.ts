@@ -65,7 +65,7 @@ export function transfer(name:string,f:Fields,day=today(),createdAt=new Date().t
  }else if(name==='STATEMENT'){
   cem=s('P2')||'MUNICIPAL';const arr=num(c.F15),tot=num(c.F28),amt=tot-arr,niche=s('P3')==='Niche';const note=[s('P11')?'Arrears for year '+s('P11'):'',String(c.H26),s('NT1')].filter(Boolean).join('; ');v=[0,s('P4'),s('P5'),s('P6'),c.E11,'STATEMENT',0,niche?amt:0,niche?0:amt,arr,0,tot,s('P13'),day,'',cem,s('P16'),'',note,n('P15')||''];
  }else throw new Error('Unknown form.');
- return {sheet:cem==='ARANDA'?'transmital Aranda':'transmital municipal',values:v,createdAt,mobile:mobileText(f.PH1),form:name,fields:{...f,...(name==='STATEMENT'?{P9:s('P9'),P12:c.P12}:{})}};
+ return {sheet:cem==='ARANDA'?'transmital Aranda':'transmital municipal',values:v,createdAt,mobile:mobileText(f.PH1),form:name,fields:{...Object.fromEntries(Object.entries(f).filter(([key])=>key!=='TX1')),...(name==='STATEMENT'?{P9:s('P9'),P12:c.P12}:{})}};
 }
 export function summary(records:RecordRow[],year:number,day=today()){
  const rows=records.filter(r=>!isPromissory(r)&&String(r.values[13]??'').slice(0,4)===String(year));const sum=(rs:RecordRow[],i:number)=>rs.reduce((a,r)=>a+num(r.values[i]),0),count=(rs:RecordRow[],i:number,v:any)=>rs.filter(r=>r.values[i]===v||i===5&&v==='EXHUMATION'&&r.values[i]==='TRANSFER').length;const end=addYears(day,0);const limit=new Date(day+'T12:00:00Z');limit.setUTCDate(limit.getUTCDate()+90);const due=records.filter(r=>r.values[16]&&String(r.values[16])>=end&&String(r.values[16]).slice(0,10)<=limit.toISOString().slice(0,10)).length;
