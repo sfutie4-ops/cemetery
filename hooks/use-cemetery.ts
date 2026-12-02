@@ -92,9 +92,10 @@ export function useCemetery(canEdit=true,options:ReportOptions={year:2026,scope:
     // Logging out: answers requested before it are ignored and this tab's saved Admin copy is removed.
     if(!unlocked&&wasUnlocked.current){lockEpoch.current++;dropSnapshot(true);apply(old=>({...old,records:[],recordsAccessible:false}))}
     wasUnlocked.current=unlocked;
-    // Show this tab's saved copy straight away, unless fresher data for this view has already arrived.
+    // Show this tab's saved copy of the records and dashboard straight away, unless fresher data for this view
+    // has already arrived. Input forms are not filled from it: they wait for the server so typing never clashes.
     // The server's answer (which checks the login itself) replaces it a moment later.
-    if(freshKey.current!==query){const saved=readSnapshot(true,query)??readSnapshot(false,query);if(saved)apply(old=>mergeSnapshot(old,saved,false))}
+    if(freshKey.current!==query){const saved=readSnapshot(true,query)??readSnapshot(false,query);if(saved)apply(old=>mergeSnapshot(old,{...saved,drafts:{}},false))}
     void sync()},[unlocked,query,apply,sync]);
 
   useEffect(() => {
